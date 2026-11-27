@@ -1,0 +1,37 @@
+[
+  {
+    "key": "pothole",
+    "label": "Pothole",
+    "department": "Road Maintenance",
+    "severity": 3,
+    "active": true
+  },
+  {
+    "key": "garbage",
+    "label": "Garbage accumulation",
+    "department": "Sanitation",
+    "severity": 2,
+    "active": true
+  },
+  {
+    "key": "streetlight",
+    "label": "Broken streetlight",
+    "department": "Electrical Maintenance",
+    "severity": 2,
+    "active": true
+  },
+  {
+    "key": "water_leak",
+    "label": "Water leakage",
+    "department": "Water Department",
+    "severity": 4,
+    "active": true
+  },
+  {
+    "key": "drainage",
+    "label": "Blocked drain / waterlogging",
+    "department": "Drainage Maintenance",
+    "severity": 3,
+    "active": true
+  }
+]

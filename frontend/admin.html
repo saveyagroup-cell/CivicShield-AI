@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CivicShield AI · Admin</title>
+  <link rel="stylesheet" href="style.css?v=4" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>CivicShield AI · Admin</h1>
+      <p>Problem types and issue tracking</p>
+    </div>
+    <div class="top-right">
+      <span id="who" class="pill-light hidden"></span>
+      <a href="index.html" class="admin-link">Citizen page</a>
+      <button id="logout" class="btn ghost small hidden">Log out</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Login -->
+    <section id="login-view" class="card auth-card hidden">
+      <h2>Admin log in</h2>
+      <form id="login-form">
+        <label>Username or email <input type="text" id="login-email" required autocomplete="username" /></label>
+        <label>Password <input type="password" id="login-password" required autocomplete="current-password" /></label>
+        <button type="submit" class="btn primary">Log in</button>
+        <p id="login-msg" class="form-msg"></p>
+      </form>
+    </section>
+
+    <!-- No access -->
+    <section id="denied-view" class="card auth-card hidden">
+      <h2>Access denied</h2>
+      <p>This page is only for authorised admin accounts. If you are an admin, ask the system owner to grant access.</p>
+      <p><a href="index.html">Go to the citizen page</a></p>
+    </section>
+
+    <!-- Admin area -->
+    <div id="admin-view" class="hidden">
+      <section class="stats" id="stats"></section>
+
+      <section class="card">
+        <h2>Add a problem type</h2>
+        <form id="type-form" class="form-grid">
+          <label>Label (shown to citizens)
+            <input type="text" id="new-label" placeholder="e.g. Open manhole" required />
+          </label>
+          <label>Key (unique code)
+            <input type="text" id="new-key" placeholder="e.g. open_manhole" required />
+          </label>
+          <label>Department
+            <input type="text" id="new-dept" placeholder="e.g. Drainage Maintenance" required />
+          </label>
+          <label>Severity
+            <select id="new-sev">
+              <option value="1">1 · Low</option>
+              <option value="2" selected>2 · Minor</option>
+              <option value="3">3 · Moderate</option>
+              <option value="4">4 · High</option>
+              <option value="5">5 · Safety critical</option>
+            </select>
+          </label>
+          <button type="submit" class="btn primary">Add type</button>
+        </form>
+        <p id="type-msg" class="form-msg"></p>
+      </section>
+
+      <section class="card">
+        <h2>Problem types</h2>
+        <div class="scroll-x">
+          <table class="admin-table">
+            <thead>
+              <tr><th>Key</th><th>Label</th><th>Department</th><th>Severity</th><th>Issues</th><th>Shown to citizens</th><th></th></tr>
+            </thead>
+            <tbody id="type-rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="list-head">
+          <h2>Issues and tracking</h2>
+          <div class="filters">
+            <select id="filter-status"></select>
+          </div>
+        </div>
+        <div id="issue-rows" class="admin-issues"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Issue history popup -->
+  <div id="modal" class="modal hidden">
+    <div class="modal-box">
+      <button id="modal-close" class="close" aria-label="Close">×</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="common.js?v=5"></script>
+  <script src="admin.js?v=5"></script>
+</body>
+</html>

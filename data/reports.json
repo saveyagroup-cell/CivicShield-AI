@@ -1,0 +1,47 @@
+[
+  {
+    "id": "9e36d82d-cad9-48e8-82c8-45e4270881a7",
+    "category": "water_leak",
+    "department": "Water Department",
+    "description": "hb n n jh ;j",
+    "lat": null,
+    "lng": null,
+    "image_url": null,
+    "status": "in_progress",
+    "supporting_count": 1,
+    "verified_count": 17,
+    "created_at": "2026-11-18T10:18:52.586292+00:00",
+    "priority_score": 70,
+    "priority": "High"
+  },
+  {
+    "id": "603979ca-cc3c-4994-9778-a15775a3ca97",
+    "category": "pothole",
+    "department": "Road Maintenance",
+    "description": "location work nhi kar raha hai and report submit nhi ho raha hai. fix it and give me a only updated fikle code not entire zip",
+    "lat": 23.2437,
+    "lng": 77.4369,
+    "image_url": "/uploads/680179d0daeb4d1c93317860abc142c1_134204779264587367.jpg",
+    "status": "closed",
+    "supporting_count": 1,
+    "verified_count": 6,
+    "created_at": "2026-11-18T10:21:28.887740+00:00",
+    "priority_score": 51,
+    "priority": "High"
+  },
+  {
+    "id": "e07aa02f-eb06-4dd5-b046-441a3cfa29fd",
+    "category": "pothole",
+    "department": "Road Maintenance",
+    "description": "tyjty",
+    "lat": 23.2437,
+    "lng": 77.4369,
+    "image_url": null,
+    "status": "verified",
+    "supporting_count": 1,
+    "verified_count": 6,
+    "created_at": "2026-11-18T10:29:56.125695+00:00",
+    "priority_score": 51,
+    "priority": "High"
+  }
+]

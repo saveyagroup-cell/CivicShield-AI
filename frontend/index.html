@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CivicShield AI · Report a problem</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css?v=4" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>CivicShield AI</h1>
+      <p>Report together. Prioritise smarter. Resolve transparently.</p>
+    </div>
+    <div class="top-right">
+      <span id="who" class="pill-light hidden"></span>
+      <button id="logout" class="btn ghost small hidden">Log out</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Login / sign-up -->
+    <section id="auth-view" class="card auth-card hidden">
+      <div class="tabs">
+        <button id="tab-login" class="tab active">Log in</button>
+        <button id="tab-signup" class="tab">Create account</button>
+      </div>
+      <form id="login-form">
+        <label>Username or email <input type="text" id="login-email" required autocomplete="username" /></label>
+        <label>Password <input type="password" id="login-password" required autocomplete="current-password" /></label>
+        <button type="submit" class="btn primary">Log in</button>
+        <p id="login-msg" class="form-msg"></p>
+      </form>
+      <form id="signup-form" class="hidden">
+        <label>Username (3-30 letters, numbers, _) <input type="text" id="signup-username" required autocomplete="username" /></label>
+        <label>Full name <input type="text" id="signup-name" required /></label>
+        <label>Email <input type="email" id="signup-email" required autocomplete="email" /></label>
+        <label>Password (min 6 characters) <input type="password" id="signup-password" minlength="6" required autocomplete="new-password" /></label>
+        <button type="submit" class="btn primary">Create account</button>
+        <p id="signup-msg" class="form-msg"></p>
+      </form>
+    </section>
+
+    <!-- Citizen area -->
+    <div id="app-view" class="hidden">
+      <section class="stats" id="stats"></section>
+
+      <div class="grid-2">
+        <section class="card">
+          <h2>Report a problem</h2>
+          <p class="muted small">Photo and location are required so the authorities can see the problem.</p>
+          <form id="report-form">
+            <label>Problem type <select id="problem-type"></select></label>
+            <label>Description
+              <textarea id="description" rows="3" placeholder="e.g. Large pothole near the school gate, water collects after rain"></textarea>
+            </label>
+            <label>Photo (required, image up to 5 MB)
+              <input type="file" id="photo" accept="image/*" />
+            </label>
+            <img id="photo-preview" class="preview hidden" alt="Photo preview" />
+
+            <fieldset class="location-box">
+              <legend>Location (required)</legend>
+              <div class="btn-row">
+                <button type="button" id="locate" class="btn secondary small">Use my location</button>
+                <button type="button" id="pick" class="btn ghost small">Pick on map</button>
+              </div>
+              <div class="coords">
+                <label>Latitude <input type="number" step="any" id="lat" /></label>
+                <label>Longitude <input type="number" step="any" id="lng" /></label>
+              </div>
+              <p id="loc-text" class="small muted">No location yet</p>
+            </fieldset>
+
+            <button type="submit" id="submit-btn" class="btn primary">Submit report</button>
+          </form>
+          <div id="result" class="result" role="status" aria-live="polite"></div>
+        </section>
+
+        <section class="card">
+          <h2>Map</h2>
+          <div id="map" class="map"></div>
+          <p class="muted small">Red = High priority, amber = Medium, green = Low. Click a marker to track it.</p>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="list-head">
+          <h2>Reported issues</h2>
+          <div class="filters">
+            <select id="filter-type"></select>
+            <select id="filter-status"></select>
+          </div>
+        </div>
+        <div id="issues" class="issues"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Tracking popup -->
+  <div id="modal" class="modal hidden">
+    <div class="modal-box">
+      <button id="modal-close" class="close" aria-label="Close">×</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <footer class="footer">
+    <span>CivicShield AI · Prototype</span>
+    <a href="admin.html" class="admin-mark" title="Admin panel">⚙ Admin</a>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="common.js?v=5"></script>
+  <script src="citizen.js?v=5"></script>
+</body>
+</html>
