@@ -315,4 +315,15 @@ def admin_set_status(issue_id: str, body: StatusBody, user: dict = Depends(admin
                                          "p_status": body.status, "p_note": body.note})
 
 
-app.mount("/", StaticFiles(directory=str(BASE / "frontend"), html=True), name="frontend")
+@app.delete("/api/admin/issues/{issue_id}")
+def admin_delete_issue(issue_id: str, user: dict = Depends(admin_user)):
+    if not supa.rest("GET", "issues", params={"select": "id", "id": f"eq.{issue_id}"}):
+        raise HTTPException(404, "Issue not found")
+    result = supa.rpc("admin_delete_issue", {"p_user_id": user["id"], "p_issue_id": issue_id})
+    removed = supa.delete_photos(result.get("photos") or [])
+    return {"message": "Issue deleted.", "photos_removed": removed}
+
+
+# Serve the frontend locally. On Vercel the static files are served by Vercel itself.
+if (BASE / "frontend").is_dir():
+    app.mount("/", StaticFiles(directory=str(BASE / "frontend"), html=True), name="frontend")
