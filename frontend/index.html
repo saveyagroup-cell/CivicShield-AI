@@ -52,6 +52,9 @@
           <p class="muted small">Photo and location are required so the authorities can see the problem.</p>
           <form id="report-form">
             <label>Problem type <select id="problem-type"></select></label>
+            <label id="custom-wrap" class="hidden">Describe the problem (3 to 60 characters)
+              <input type="text" id="custom-label" maxlength="60" placeholder="e.g. Broken bench in the park" />
+            </label>
             <label>Description
               <textarea id="description" rows="3" placeholder="e.g. Large pothole near the school gate, water collects after rain"></textarea>
             </label>
@@ -114,7 +117,7 @@
   </footer>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="common.js?v=5"></script>
-  <script src="citizen.js?v=5"></script>
+  <script src="common.js?v=6"></script>
+  <script src="citizen.js?v=6"></script>
 </body>
 </html>
