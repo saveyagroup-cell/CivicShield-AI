@@ -10,6 +10,7 @@ let pickMode = false;
 let timers = [];
 
 const typeLabel = (key) => (problemTypes.find((t) => t.key === key) || { label: key }).label;
+const titleOf = (issue) => issueTitle(issue, typeLabel);
 
 // ---------- auth view ----------
 function showAuth(show) {
@@ -253,8 +254,18 @@ async function shrinkPhoto(file) {
 }
 
 // ---------- submitting a report ----------
+function onTypeChange() {
+  const isOther = $("problem-type").value === "other";
+  $("custom-wrap").classList.toggle("hidden", !isOther);
+  if (!isOther) $("custom-label").value = "";
+}
+
 function validateForm() {
   if (!$("problem-type").value) return "Please choose a problem type.";
+  if ($("problem-type").value === "other") {
+    const label = $("custom-label").value.trim();
+    if (label.length < 3 || label.length > 60) return "Please describe the problem (3 to 60 characters).";
+  }
   if ($("description").value.trim().length < 5) return "Description must be at least 5 characters.";
   if (!$("photo").files[0]) return "A photo is required. Please add a photo of the problem.";
   if ($("lat").value === "" || $("lng").value === "") return "Location is required. Use 'Use my location', type coordinates, or pick on the map.";
@@ -267,6 +278,7 @@ async function buildForm() {
   fd.append("description", $("description").value.trim());
   fd.append("lat", $("lat").value);
   fd.append("lng", $("lng").value);
+  if ($("problem-type").value === "other") fd.append("custom_label", $("custom-label").value.trim());
   const photo = await shrinkPhoto($("photo").files[0]);
   fd.append("photo", photo, photo.name);
   return fd;
@@ -300,6 +312,7 @@ function clearResult() {
 
 function resetForm() {
   $("report-form").reset();
+  onTypeChange();
   $("photo-preview").classList.add("hidden");
   $("lat").value = "";
   $("lng").value = "";
@@ -334,7 +347,7 @@ function handleReportResponse(res, fd) {
 
   const issue = res.issue;
   showResult("ok", res.status === "created" ? "Report submitted" : "Added to an existing issue", [
-    `Problem: ${typeLabel(issue.problem_key)} · Department: ${issue.department}`,
+    `Problem: ${titleOf(issue)} · Department: ${issue.department}`,
     `Priority: ${issue.priority} · Status: ${pretty(issue.status)}`,
     `Reference: ${issue.id.slice(0, 8).toUpperCase()} · This issue now has ${issue.report_count} report(s).`,
   ]);
@@ -348,7 +361,7 @@ function showDuplicates(candidates, fd) {
   candidates.forEach((c) => {
     const card = el("div", "candidate");
     const text = el("div");
-    text.append(el("strong", null, typeLabel(c.problem_key)), el("div", "small muted", `${c.report_count} report(s) · ${pretty(c.status)} · ${c.priority} priority`));
+    text.append(el("strong", null, titleOf(c)), el("div", "small muted", `${c.report_count} report(s) · ${pretty(c.status)} · ${c.priority} priority`));
     const yes = el("button", "btn secondary small", "Yes, same problem: add my report");
     yes.addEventListener("click", () => sendReport(withExtra(fd, { issue_id: c.id })));
     card.append(text, yes);
@@ -393,7 +406,7 @@ function issueCard(issue) {
     card.appendChild(img);
   }
   const top = el("div", "issue-top");
-  top.append(el("h3", null, typeLabel(issue.problem_key)), el("span", `badge ${issue.priority}`, `${issue.priority} priority`));
+  top.append(el("h3", null, titleOf(issue)), el("span", `badge ${issue.priority}`, `${issue.priority} priority`));
   card.append(top, el("span", "status", pretty(issue.status)));
   card.appendChild(el("div", "meta", `${issue.department} · ${issue.report_count} report(s) · ${issue.confirm_count} confirmation(s)`));
 
@@ -422,7 +435,7 @@ async function openDetail(issueId) {
   const issue = d.issue;
   const body = $("modal-body");
   body.innerHTML = "";
-  body.appendChild(el("h2", null, typeLabel(issue.problem_key)));
+  body.appendChild(el("h2", null, titleOf(issue)));
   body.appendChild(el("p", "muted small", `${issue.department} · Priority ${issue.priority} · ${issue.report_count} report(s) · ${issue.confirm_count} confirmation(s)`));
 
   // Progress bar
@@ -476,7 +489,7 @@ function renderMarkers() {
       radius: 9, color: "#fff", weight: 2, fillColor: colour[issue.priority] || "#16b8a6", fillOpacity: 0.95,
     });
     marker.on("click", () => openDetail(issue.id).catch((e) => toast(e.message, false)));
-    marker.bindTooltip(`${typeLabel(issue.problem_key)} · ${pretty(issue.status)}`);
+    marker.bindTooltip(`${titleOf(issue)} · ${pretty(issue.status)}`);
     marker.addTo(markerLayer);
   });
   if (points.length && !pickMode) map.fitBounds(points, { padding: [30, 30], maxZoom: 15 });
@@ -492,6 +505,7 @@ function bindEvents() {
   $("signup-form").addEventListener("submit", onSignup);
   $("logout").addEventListener("click", logout);
   $("report-form").addEventListener("submit", onSubmit);
+  $("problem-type").addEventListener("change", onTypeChange);
   $("photo").addEventListener("change", onPhotoChosen);
   $("locate").addEventListener("click", useMyLocation);
   $("pick").addEventListener("click", () => setPickMode(!pickMode));
