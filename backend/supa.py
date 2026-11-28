@@ -59,6 +59,20 @@ class Supa:
             raise SupabaseError(504, TIMEOUT_MESSAGE)
         return self._check(r)
 
+    def delete_photos(self, urls: list[str]) -> int:
+        """Remove photo files from storage. Takes the public URLs saved with the reports."""
+        prefix = f"/storage/v1/object/public/{PHOTO_BUCKET}/"
+        paths = [u.split(prefix, 1)[1] for u in urls if prefix in u]
+        if not paths:
+            return 0
+        try:
+            r = self.http.request("DELETE", f"{self.url}/storage/v1/object/{PHOTO_BUCKET}",
+                                  headers=self._headers(json_body=True), json={"prefixes": paths})
+            self._check(r)
+        except (httpx.HTTPError, SupabaseError):
+            return 0  # the issue is already deleted; a leftover file is not fatal
+        return len(paths)
+
     def upload_photo(self, path: str, data: bytes, content_type: str) -> str:
         headers = {**self._headers(), "Content-Type": content_type, "x-upsert": "false"}
         try:
