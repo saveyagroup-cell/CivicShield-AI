@@ -190,4 +190,4 @@ Never commit `backend/.env` to Git. It is listed in `.gitignore`.
 
 ---
 
-**Team:** [Your Team Name] · **Institution:** [College Name] · **Theme:** Gov-Independent CivicTech
+**Team:**  Hexora· **Institution:** UTD (University Teaching Department), CSVTU, Bhilai, Chhattisgarh · **Theme:** Gov-Independent CivicTech
