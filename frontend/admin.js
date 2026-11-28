@@ -192,7 +192,9 @@ function renderIssues() {
     update.addEventListener("click", () => setStatus(issue.id, select.value, note.value));
     const history = el("button", "btn ghost small", "History");
     history.addEventListener("click", () => openHistory(issue.id));
-    controls.append(select, note, update, history);
+    const remove = el("button", "btn danger small", "Delete");
+    remove.addEventListener("click", () => deleteIssue(issue.id, typeLabel(issue.problem_key)));
+    controls.append(select, note, update, history, remove);
     row.appendChild(controls);
     box.appendChild(row);
   });
@@ -202,6 +204,18 @@ async function setStatus(issueId, status, note) {
   try {
     await api(`/api/admin/issues/${issueId}/status`, { method: "POST", json: { status, note: note.trim() || null } });
     toast("Status updated. Citizens can see it in their tracking.");
+    await refreshAll();
+  } catch (err) {
+    toast(err.message, false);
+  }
+}
+
+async function deleteIssue(issueId, label) {
+  const ok = confirm(`Delete this "${label}" issue?\n\nAll its reports, photos and history will be removed permanently.`);
+  if (!ok) return;
+  try {
+    const res = await api(`/api/admin/issues/${issueId}`, { method: "DELETE" });
+    toast(`${res.message} Photos removed: ${res.photos_removed}`);
     await refreshAll();
   } catch (err) {
     toast(err.message, false);
