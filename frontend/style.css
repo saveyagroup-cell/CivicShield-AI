@@ -53,6 +53,7 @@ textarea { resize: vertical; }
 .btn.secondary { background: var(--dark); color: #fff; }
 .btn.ghost { background: #fff; color: var(--dark); border: 1px solid var(--dark); }
 .btn.small { padding: 7px 12px; font-size: 14px; }
+.btn.danger { background: var(--red); color: #fff; }
 .btn:disabled { opacity: 0.6; cursor: not-allowed; }
 .btn.active { background: var(--teal); color: var(--navy); border-color: var(--teal); }
 .muted { color: var(--muted); }
