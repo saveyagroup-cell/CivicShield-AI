@@ -13,6 +13,11 @@ function pretty(status) {
   return (status || "").replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
+// What to call an issue: the citizen's own label for "Other", otherwise the problem type label
+function issueTitle(issue, typeLabelFn) {
+  return issue.custom_label || typeLabelFn(issue.problem_key);
+}
+
 function toast(message, ok = true) {
   const t = $("toast");
   t.textContent = message;
