@@ -221,8 +221,14 @@ async def create_report(
     photo: UploadFile = File(...),
     issue_id: Optional[str] = Form(None),
     force: bool = Form(False),
+    custom_label: Optional[str] = Form(None),
     user: dict = Depends(current_user),
 ):
+    custom = (custom_label or "").strip()[:60] or None
+    if problem_key == "other" and (not custom or len(custom) < 3):
+        raise HTTPException(400, "Please describe the problem (3 to 60 characters)")
+    if problem_key != "other":
+        custom = None
     if len(description.strip()) < 5:
         raise HTTPException(400, "Description must be at least 5 characters")
     if not (-90 <= lat <= 90 and -180 <= lng <= 180):
@@ -230,7 +236,8 @@ async def create_report(
 
     # 1) Suggest similar open issues before creating a new one
     if not issue_id and not force:
-        similar = supa.rpc("find_similar_issues", {"p_problem_key": problem_key, "p_lat": lat, "p_lng": lng})
+        similar = supa.rpc("find_similar_issues", {"p_problem_key": problem_key, "p_lat": lat, "p_lng": lng,
+                                                   "p_custom_label": custom})
         if similar:
             return {"status": "possible_duplicate", "candidates": similar,
                     "message": "A similar open issue is already reported nearby."}
@@ -256,6 +263,7 @@ async def create_report(
         result = supa.rpc("submit_report", {
             "p_user_id": user["id"], "p_problem_key": problem_key, "p_description": description.strip(),
             "p_lat": lat, "p_lng": lng, "p_photo_url": photo_url, "p_issue_id": issue_id or None,
+            "p_custom_label": custom,
         })
     except SupabaseError as exc:
         raise HTTPException(exc.status if exc.status < 500 else 502, f"Saving report failed: {exc.message}")
