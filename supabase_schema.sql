@@ -315,6 +315,30 @@ begin
 end;
 $$;
 
+-- Admin: delete an issue with all its reports, confirmations and history.
+-- Returns the photo URLs so the backend can remove the files from storage.
+create or replace function public.admin_delete_issue(p_user_id uuid, p_issue_id uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  photos text[];
+begin
+  if not exists (select 1 from public.app_users where id = p_user_id and role = 'admin') then
+    raise exception 'Only admins can delete issues' using errcode = '42501';
+  end if;
+  select coalesce(array_agg(photo_url), '{}') into photos
+    from public.reports where issue_id = p_issue_id;
+  if not exists (select 1 from public.issues where id = p_issue_id) then
+    raise exception 'Issue not found' using errcode = 'P0002';
+  end if;
+  delete from public.issues where id = p_issue_id;  -- cascades to reports, confirmations, events
+  return jsonb_build_object('deleted', true, 'photos', to_jsonb(photos));
+end;
+$$;
+
 -- ---------------------------------------------------------------------
 -- 9. SECURITY
 --    The browser never talks to the database. It talks to the backend,
