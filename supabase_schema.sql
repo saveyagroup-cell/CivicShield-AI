@@ -77,6 +77,7 @@ create table if not exists public.issues (
   report_count int not null default 1,
   confirm_count int not null default 0,
   cover_photo_url text,
+  custom_label text,
   created_by uuid references public.app_users(id) on delete set null,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -117,6 +118,14 @@ create table if not exists public.issue_events (
   actor_id uuid references public.app_users(id) on delete set null,
   created_at timestamptz not null default now()
 );
+
+alter table public.issues add column if not exists custom_label text;
+
+-- System type for citizens who choose "Other" and describe the problem themselves.
+-- Admin can rename its label or department later from the admin page.
+insert into public.problem_types (key, label, department, severity, active)
+values ('other', 'Other', 'General', 2, true)
+on conflict (key) do nothing;
 
 create index if not exists issues_problem_idx on public.issues (problem_key, status);
 create index if not exists issue_events_issue_idx on public.issue_events (issue_id, created_at);
@@ -160,8 +169,14 @@ $$;
 --    already checked the login; admin_set_status re-checks the role here.
 -- ---------------------------------------------------------------------
 
--- Open issues of the same type within 50 m (suggested before submitting)
-create or replace function public.find_similar_issues(p_problem_key text, p_lat float8, p_lng float8)
+-- Remove older versions of these functions (their argument lists changed)
+drop function if exists public.find_similar_issues(text, float8, float8);
+drop function if exists public.submit_report(uuid, text, text, float8, float8, text, uuid);
+
+-- Open issues of the same type within 50 m (suggested before submitting).
+-- For "other" issues the custom label must match too.
+create or replace function public.find_similar_issues(
+  p_problem_key text, p_lat float8, p_lng float8, p_custom_label text default null)
 returns setof public.issues
 language sql
 stable
@@ -169,6 +184,7 @@ as $$
   select i.* from public.issues i
   where i.problem_key = p_problem_key
     and i.status <> 'closed'
+    and (p_problem_key <> 'other' or lower(coalesce(i.custom_label, '')) = lower(trim(coalesce(p_custom_label, ''))))
     and public.distance_m(p_lat, p_lng, i.lat, i.lng) <= 50
   order by public.distance_m(p_lat, p_lng, i.lat, i.lng)
   limit 3;
@@ -177,7 +193,7 @@ $$;
 -- Submit a report: creates a new issue, or adds the report to an existing one
 create or replace function public.submit_report(
   p_user_id uuid, p_problem_key text, p_description text, p_lat float8, p_lng float8,
-  p_photo_url text, p_issue_id uuid default null)
+  p_photo_url text, p_issue_id uuid default null, p_custom_label text default null)
 returns jsonb
 language plpgsql
 security definer
@@ -188,6 +204,7 @@ declare
   it public.issues%rowtype;
   new_report_id uuid;
   linked boolean := p_issue_id is not null;
+  label text := nullif(trim(coalesce(p_custom_label, '')), '');
 begin
   if not exists (select 1 from public.app_users where id = p_user_id) then
     raise exception 'Please log in first' using errcode = '42501';
@@ -195,6 +212,12 @@ begin
   select * into pt from public.problem_types where key = p_problem_key;
   if not found or not pt.active then
     raise exception 'This problem type is not accepted' using errcode = 'P0001';
+  end if;
+  if p_problem_key = 'other' and (label is null or char_length(label) < 3 or char_length(label) > 60) then
+    raise exception 'Please describe the problem (3 to 60 characters)' using errcode = 'P0001';
+  end if;
+  if p_problem_key <> 'other' then
+    label := null;
   end if;
   if char_length(trim(coalesce(p_description, ''))) < 5 then
     raise exception 'Description must be at least 5 characters' using errcode = 'P0001';
@@ -208,14 +231,15 @@ begin
 
   if linked then
     select * into it from public.issues where id = p_issue_id for update;
-    if not found or it.status = 'closed' or it.problem_key <> p_problem_key then
+    if not found or it.status = 'closed' or it.problem_key <> p_problem_key
+       or (p_problem_key = 'other' and lower(coalesce(it.custom_label, '')) <> lower(coalesce(label, ''))) then
       raise exception 'That issue is not available for linking' using errcode = 'P0001';
     end if;
     update public.issues set report_count = report_count + 1, updated_at = now()
      where id = it.id returning * into it;
   else
-    insert into public.issues (problem_key, department, severity, lat, lng, created_by, cover_photo_url)
-    values (pt.key, pt.department, pt.severity, p_lat, p_lng, p_user_id, p_photo_url)
+    insert into public.issues (problem_key, department, severity, lat, lng, created_by, cover_photo_url, custom_label)
+    values (pt.key, pt.department, pt.severity, p_lat, p_lng, p_user_id, p_photo_url, label)
     returning * into it;
   end if;
 
