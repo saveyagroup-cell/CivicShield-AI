@@ -176,7 +176,7 @@ function renderIssues() {
   issues.forEach((issue) => {
     const row = el("article", "admin-issue");
     const head = el("div", "issue-top");
-    head.append(el("strong", null, typeLabel(issue.problem_key)), el("span", `badge ${issue.priority}`, issue.priority));
+    head.append(el("strong", null, issueTitle(issue, typeLabel)), el("span", `badge ${issue.priority}`, issue.priority));
     row.append(
       head,
       el("div", "meta", `${issue.department} · ${issue.report_count} report(s) · ${issue.confirm_count} confirmation(s) · ${new Date(issue.created_at).toLocaleDateString()}`)
@@ -193,7 +193,7 @@ function renderIssues() {
     const history = el("button", "btn ghost small", "History");
     history.addEventListener("click", () => openHistory(issue.id));
     const remove = el("button", "btn danger small", "Delete");
-    remove.addEventListener("click", () => deleteIssue(issue.id, typeLabel(issue.problem_key)));
+    remove.addEventListener("click", () => deleteIssue(issue.id, issueTitle(issue, typeLabel)));
     controls.append(select, note, update, history, remove);
     row.appendChild(controls);
     box.appendChild(row);
@@ -226,7 +226,7 @@ async function openHistory(issueId) {
   const d = await api(`/api/issues/${issueId}`);
   const body = $("modal-body");
   body.innerHTML = "";
-  body.appendChild(el("h2", null, typeLabel(d.issue.problem_key)));
+  body.appendChild(el("h2", null, issueTitle(d.issue, typeLabel)));
   body.appendChild(el("p", "muted small", `Current status: ${pretty(d.issue.status)}`));
   const list = el("ul", "timeline");
   d.events.forEach((e) => {
